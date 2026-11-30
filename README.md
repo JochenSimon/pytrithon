@@ -1,5 +1,7 @@
 # Pytrithon
 Graphical Petri-Net Inspired Agent Oriented Programming Language Based On Python
+## First Steps
+Pytrithon is entering an exciting new phase. Through my server `pytri.io` you can join a distributed system of Nexi and directly join a chat. There I can show you around. The first step after installing the requirements through the `install` script is running the `pytrithon` script. Especially if you have tried it before, now is the right time to give it another go.
 ## About
 The language is only inspired by Petri nets, it does not follow their formal syntax and semantics, which is taught at some universities, and can be very complex and mathematical. It shares the main concept of Places and Transitions, laid out across a two dimensional Pytri net, connected through Arcs. Instead of needing to learn abstract rules of execution, you just have simple and intuitive Arc connections between Places and Transitions, where Tokens, which can be arbitrary Python objects, wander, are read, or written.
 
@@ -15,7 +17,7 @@ The default workflow for editing is running a Nexus and the Agents you are inter
 ### Installation
 To run all Agents including TMWOTY2, you need at least Python 3.10 installed. To install all required Python packages you can use `"pip install -r requirements.txt"` or run the `install.bat` script.
 ### Exploration
-You can explore the Agents buy running the `pytrithon.bat` script to open a Nexus with a Monipulator and opening Agents through the menu or `ctrl-o`. By following with another `ctrl-o` or clicking the `pick` button, you can directly select an Agent to run.
+You can explore the Agents buy running the `pytrithon.bat` script to open a Nexus with a Monipulator connected to my server, joining the chat, and opening Agents through the menu or `ctrl-o`. By following with another `ctrl-o` or clicking the `pick` button, you can directly select an Agent to run.
 
 If you prefer to explore the language in the command line it is recommended to open several of the example Agents in the Monipulator. Using `"python nexus -l"` you can request a list of all available Agents, and using `"python nexus -m <agentname>"` you can open an Agent in the Monipulator and have it running in order to examine the language. To terminate all processes running in the console, hit `ctrl-pause`.
 
@@ -31,6 +33,7 @@ A Nexus is required to be running on each system that wants to execute Agents. I
 
 The command line arguments for the `nexus` script include all arguments for the `agent` and `moni` script and these additional ones:
 - `list`: Lists all available agents and fragments
+-  SERVER : Runs the Nexus to listen for incoming connections
 - `name`: Configure the name of the Nexus
 - `PORT`: Set the port the Nexus listens to
 - `nexus`: Instruct the Nexus to connect to another Nexus to create a linked system of Nexi, which allow cross system interactions between Agents, by supplying an address, and optionally a colon separated port

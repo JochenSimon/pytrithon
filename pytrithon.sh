@@ -1,1 +1,1 @@
-python nexus -m
+python nexus -smtox pytri.io chat
