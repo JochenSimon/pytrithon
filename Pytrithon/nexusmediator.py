@@ -75,6 +75,7 @@ class NexusMediator(Thread):
       self.send = lambda o: None
       if self.nexus.nametree.parent(self.nexus.name) in self.nexus.nametree.nodes:
         cleanup_nexus(self.nexus.nametree.parent(self.nexus.name), self.nexus)
+        self.running = False
 
   def receive(self):
     try:
