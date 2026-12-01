@@ -73,7 +73,7 @@ class Nexus:
           self.newmoni = False
           continue
         if datetime.now() >= self.nextping:
-          self.nextping = datetime.now() + timedelta(minutes=1)
+          self.nextping = datetime.now() + timedelta(minutes=10)
           for nex in self.nexi:
             self.nexi[nex].send(Ping())
           continue
