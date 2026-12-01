@@ -14,7 +14,7 @@ class AgentMediator:
   def send(self, obj):
     try:
       pickle.dump(obj, self.handler.wfile, protocol=2)
-    except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
+    except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError):
       self.send = lambda o: None
 
 class MonipulatorMediator:
@@ -26,7 +26,7 @@ class MonipulatorMediator:
   def send(self, obj):
     try:
       pickle.dump(obj, self.handler.wfile, protocol=2)
-    except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
+    except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError):
       self.send = lambda o: None
 
 class MasterMediator:
@@ -38,8 +38,11 @@ class MasterMediator:
   def send(self, obj):
     try:
       pickle.dump(obj, self.handler.wfile, protocol=2)
-    except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
+    except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError):
       self.send = lambda o: None
+      if self.handler.nexus in self.handler.server.nexus.nametree.nodes:
+        cleanup_nexus(self.handler.nexus, self.handler.server.nexus)
+        self.handler.running = False
 
 class Server(Thread):
   daemon = True
@@ -142,7 +145,7 @@ class Handler(Thread):
             nexus.nexi[nex].send(NexusPropagation(nex, nexus.name, self.nexus, nexus.nametree.tree))
           pickle.dump(NexusConnected(nexus.name, self.nexus, nexus.nametree.tree, nexus.agentlist, [a for a in nexus.agents], nexus.deadagents, {m for m in nexus.monis}, nexus.deadmonis, nexus.task, dict(nexus.tasklisteners), dict(nexus.invocationlisteners), dict(nexus.communicationlisteners), dict(nexus.eventlisteners)), self.wfile, protocol=2)
         break
-      except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
+      except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError):
         return
 
   def run(self):
@@ -150,7 +153,7 @@ class Handler(Thread):
       while self.running:
         try:
           self.server.queue.put(pickle.load(self.rfile))
-        except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
+        except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError):
           nexus = self.server.nexus
           nexus.remove_agents({self.agent})
           nexus.unregister_agents({self.agent})
@@ -162,7 +165,7 @@ class Handler(Thread):
       while self.running:
         try:
           self.server.queue.put(pickle.load(self.rfile))
-        except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
+        except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError):
           nexus = self.server.nexus
           del nexus.monis[self.moniid]
           nexus.deadmonis.add(self.moniid)
@@ -173,18 +176,21 @@ class Handler(Thread):
       while self.running:
         try:
           self.server.queue.put(pickle.load(self.rfile))
-        except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError):
-          nexus = self.server.nexus
-          kept, pruned = nexus.nametree.prune(self.nexus, nexus.name)
-          agents = {a for a in nexus.agents if any(a.endswith("@"+p) for p in pruned)}
-          nexus.remove_agents(agents)
-          nexus.unregister_agents(agents)
-          nexus.trigger_agentsdied(agents)
-          monis = {m for m in nexus.monis if any(m.endswith("@"+p) for p in pruned)}
-          for moni in monis:
-            del nexus.monis[moni]
-          nexus.deadmonis.update(monis)
-          for nex in kept:
-            if nex != nexus.name:
-              nexus.nexi[nex].send(TerminationCleanup(nex, nexus.nametree.tree, pruned, agents, monis))
+        except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError):
+          if self.nexus in self.server.nexus.nametree.nodes:
+            cleanup_nexus(self.nexus, self.server.nexus)
           return
+
+def cleanup_nexus(name, nexus):
+  kept, pruned = nexus.nametree.prune(name, nexus.name)
+  agents = {a for a in nexus.agents if any(a.endswith("@"+p) for p in pruned)}
+  nexus.remove_agents(agents)
+  nexus.unregister_agents(agents)
+  nexus.trigger_agentsdied(agents)
+  monis = {m for m in nexus.monis if any(m.endswith("@"+p) for p in pruned)}
+  for moni in monis:
+    del nexus.monis[moni]
+  nexus.deadmonis.update(monis)
+  for nex in kept:
+    if nex != nexus.name:
+      nexus.nexi[nex].send(TerminationCleanup(nex, nexus.nametree.tree, pruned, agents, monis))

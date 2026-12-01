@@ -101,6 +101,9 @@ class MoniToAgentProtected(Relayed):
     if self.agent in nexus.agents:
       if not nexus.isolate or not nexus.agents[self.agent].direct:
         nexus.agents[self.agent].send(self)
+class Ping(Concept):
+  def execute(self, nexus):
+    pass
 class AgentStarted(Initializer):
   _slots = [("agent", str)]
 class AgentNamed(Initializer):

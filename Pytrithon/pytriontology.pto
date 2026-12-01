@@ -100,6 +100,10 @@ concept MoniToAgentProtected(Relayed):
       if not nexus.isolate or not nexus.agents[self.agent].direct:
         nexus.agents[self.agent].send(self)
 
+concept Ping:
+  def execute(self, nexus):
+    pass
+
 concept AgentStarted(Initializer):
   slot agent: str
 concept AgentNamed(Initializer):

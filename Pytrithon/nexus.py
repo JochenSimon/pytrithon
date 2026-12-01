@@ -1,10 +1,11 @@
 import os
-from time import sleep, monotonic
+from time import sleep
+from datetime import datetime, timedelta
 import subprocess
 from collections import defaultdict, OrderedDict
 from threading import Thread
-from .nexusmediator import *
 from .server import *
+from .nexusmediator import *
 from .pytriontology import *
 from .tree import Tree
 
@@ -38,6 +39,7 @@ class Nexus:
     self.after = After(after)
     self.monis = {}
     self.newmoni = False
+    self.nextping = datetime.now()
 
     self.task = 1
 
@@ -69,6 +71,11 @@ class Nexus:
             moni.send(GiveAgentList(moniid, self.agentlist))
           self.agentschanged = False
           self.newmoni = False
+          continue
+        if datetime.now() >= self.nextping:
+          self.nextping = datetime.now() + timedelta(minutes=1)
+          for nex in self.nexi:
+            self.nexi[nex].send(Ping())
           continue
         sleep(0.001)
     except KeyboardInterrupt:
@@ -121,7 +128,7 @@ class Nexus:
       if agent in self.agentlist:
         self.agentlist.remove(agent)
         self.agentschanged = True
-      if agent in self.agents:  
+      if agent in self.agents:
         del self.agents[agent]
 
   def trigger_agentsdied(self, agents):
@@ -139,14 +146,14 @@ class Nexus:
       errors = errors if self.config and "errors" in self.config and self.config["errors"] or not self.config or "errors" not in self.config else not errors
       subprocess.Popen(["python", "agent", "-P", str(self.server.port)] + (["-d", str(delay)] if delay is not None else []) + (["-p", str(poll)] if poll is not None else []) + (["-e"] if edit else []) + (["-H"] if halt else []) + (["-s"] if secret else []) + (["-M"] if mute else []) + (["-E"] if not errors else []) + [agent] + args)
 
-  def push_agent(self, agent, structure):  
+  def push_agent(self, agent, structure):
     if self.transfer:
       filename = "workbench/fragments/"+agent[1:].replace(".", "/")+".ptf" if agent.startswith("$") else "workbench/agents/"+agent.replace(".", "/")+".pta"
       os.makedirs("/".join(filename.split("/")[:-1]), exist_ok=True)
       with open(filename, "w", encoding="utf-8") as f:
         f.write(structure)
 
-  def push_file(self, file, data):  
+  def push_file(self, file, data):
     if self.transfer:
       if os.path.abspath("workbench/"+file).replace("\\", "/").startswith(os.path.abspath("workbench").replace("\\", "/")):
         os.makedirs(os.path.dirname("workbench/"+file), exist_ok=True)
