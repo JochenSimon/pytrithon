@@ -58,7 +58,7 @@ class NexusMediator(Thread):
           self.nexus.communicationlisteners.update(primal.commlist)
           self.nexus.eventlisteners.update(primal.eventlist)
         break
-    except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError):
+    except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError, OSError):
       return
 
     if self.nexus:
@@ -71,7 +71,7 @@ class NexusMediator(Thread):
   def send(self, obj):
     try:
       pickle.dump(obj, self.wfile, protocol=2)
-    except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError):
+    except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError, OSError):
       self.send = lambda o: None
       if self.nexus.nametree.parent(self.nexus.name) in self.nexus.nametree.nodes:
         cleanup_nexus(self.nexus.nametree.parent(self.nexus.name), self.nexus)
@@ -88,14 +88,14 @@ class NexusMediator(Thread):
       return pickle.load(self.rfile)
     except TypeError:
       return None
-    except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError):
+    except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError, OSError):
       return None
 
   def run(self):
     while self.running:
       try:
         self.nexus.server.queue.put(pickle.load(self.rfile))
-      except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError):
+      except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError, OSError):
         if self.nexus.nametree.parent(self.nexus.name) in self.nexus.nametree.nodes:
           cleanup_nexus(self.nexus.nametree.parent(self.nexus.name), self.nexus)
         return

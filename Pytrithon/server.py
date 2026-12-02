@@ -14,7 +14,7 @@ class AgentMediator:
   def send(self, obj):
     try:
       pickle.dump(obj, self.handler.wfile, protocol=2)
-    except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError):
+    except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError, OSError):
       self.send = lambda o: None
 
 class MonipulatorMediator:
@@ -26,7 +26,7 @@ class MonipulatorMediator:
   def send(self, obj):
     try:
       pickle.dump(obj, self.handler.wfile, protocol=2)
-    except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError):
+    except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError, OSError):
       self.send = lambda o: None
 
 class MasterMediator:
@@ -38,7 +38,7 @@ class MasterMediator:
   def send(self, obj):
     try:
       pickle.dump(obj, self.handler.wfile, protocol=2)
-    except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError):
+    except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError, OSError):
       self.send = lambda o: None
       if self.handler.nexus in self.handler.server.nexus.nametree.nodes:
         cleanup_nexus(self.handler.nexus, self.handler.server.nexus)
@@ -153,7 +153,7 @@ class Handler(Thread):
       while self.running:
         try:
           self.server.queue.put(pickle.load(self.rfile))
-        except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError):
+        except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError, OSError):
           nexus = self.server.nexus
           nexus.remove_agents({self.agent})
           nexus.unregister_agents({self.agent})
@@ -165,7 +165,7 @@ class Handler(Thread):
       while self.running:
         try:
           self.server.queue.put(pickle.load(self.rfile))
-        except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError):
+        except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError, OSError):
           nexus = self.server.nexus
           del nexus.monis[self.moniid]
           nexus.deadmonis.add(self.moniid)
@@ -176,7 +176,7 @@ class Handler(Thread):
       while self.running:
         try:
           self.server.queue.put(pickle.load(self.rfile))
-        except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError):
+        except (EOFError, ConnectionResetError, ConnectionAbortedError, BrokenPipeError, TimeoutError, OSError):
           if self.nexus in self.server.nexus.nametree.nodes:
             cleanup_nexus(self.nexus, self.server.nexus)
           return
