@@ -67,7 +67,7 @@ class Nexus:
           communication.execute(self)
           continue
         if self.agentschanged or self.newmoni:
-          for moniid, moni in self.monis.items():
+          for moniid, moni in tuple(self.monis.items()):
             moni.send(GiveAgentList(moniid, self.agentlist))
           self.agentschanged = False
           self.newmoni = False
